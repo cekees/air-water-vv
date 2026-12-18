@@ -45,8 +45,11 @@ at the root of this repository, the file ``garnet.pbs`` uses), with ``parun`` or
 
 Under MPI put ``mpiexec -n <ranks>`` in front. With the default solver options the run stops at t=1.5614 (step
 failure); with the option file it passes that point (8 ranks, to t=2.0 in 2,722 s; 32 ranks, past 3.46 s with no
-failure). ``-O ../../../inputTemplates/petsc.options.superlu_dist`` (direct LU) is about 5.6 times slower on this deck;
-it is what the two ``deprecated/sharp_crested_weir_VM_V1`` and ``_VM_V2`` decks need (no step with the defaults). Add ``-C "T=2.0"`` for a short check.
+failure). ``-O ../../../inputTemplates/petsc.options.superlu_dist`` (direct LU) is about 5.6 times slower on this deck.
+The two ``deprecated/sharp_crested_weir_VM_V1`` and ``_VM_V2`` decks take no step with the default options either; with
+``-O ../../../../../inputTemplates/petsc.options.asm`` (run from their own directory) one step passes under ``pro run`` and
+``parun`` on proteus main 74640085 (8 ranks, ceds-model: 24-28 s, about 208k triangles); the direct LU file is not needed for
+that first step. Add ``-C "T=2.0"`` for a short check on the main deck.
 
 References
 ----------
