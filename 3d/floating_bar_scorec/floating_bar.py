@@ -109,6 +109,17 @@ adaptMesh_numIter = 3
 # proteus 2.0 PUMI interface (AdaptManager); see proteus's
 # test/MeshAdaptPUMI/gauge_compare/dambreak_Colagrossi_2D. Model indices follow
 # floating_bar_so.py: moveMesh 0, twp 1, vof 2, ls 3, redist 4, ls_consrv 5.
+# PUMI reads one part file per rank (floating_bar_3d0.smb, floating_bar_3d1.smb,
+# ...). The repository ships the serial mesh only; see README.rst for the split.
+import os
+from mpi4py import MPI
+pumi_nranks = MPI.COMM_WORLD.Get_size()
+pumi_missing = [f for f in ("floating_bar_3d%d.smb" % r for r in range(pumi_nranks))
+            if not os.path.exists(f)]
+if pumi_missing:
+    raise RuntimeError(
+        "PUMI needs one part per rank; missing %s for %d ranks. Run on 1 rank, or "
+        "split the mesh first (README.rst)." % (pumi_missing[0], pumi_nranks))
 domain.AdaptManager.PUMIAdapter.loadModelAndMesh(b"floating_bar_3d.dmg",
                                                  b"floating_bar_3d.smb")
 domain.AdaptManager.modelDict = {'flow':1,'phase':3,'corrections':[4,5]}
