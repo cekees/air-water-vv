@@ -8,14 +8,22 @@ This benchmark consists of testing the roll motion (free or under wave loads) of
 
 ## Running
 
-The benchmark can be run using the following command:
+The benchmark is run from this directory with `pro run` (or `parun`):
 ```
-parun caisson2D_oscillation_so.py -l 2 -v -O petsc_options -D output_folder -C context_options
+pro run floating2D_so.py -l 2 -v -O ../../../inputTemplates/petsc.options.asm -D output_folder -C "context_options"
 ```
 where:
-* `petsc_options` must point to the petsc options file
+* `floating2D_so.py` is the so-file (there is no `caisson2D_oscillation_so.py`)
+* the `-O` file is a PETSc options file; `inputTemplates/petsc.options.asm` is the one the checks below used
 * `output_folder` is the name of the folder for the output files
 * `context_options` are options for running the benchmark (see section below)
+
+The default mesh comes from gmsh through py2gmsh (`getCurvesFromIndex`, `geometry2mesh`), so it needs `py2gmsh`, `gmsh`
+and `ymf-import-gmsh` next to proteus, and the rigid body needs pychrono. Without gmsh, use the Triangle mesh:
+`-C "refinement=False use_gmsh=False"`.
+
+Status: checked 2026-12-17 on proteus main 74640085 (`pro run` and `parun`, one time step, 8 ranks on ceds-model, rc=0 in 4-5 s;
+`pro run` one step on macOS arm64, rc=0). The full run is not part of that check.
 
 ## Context Options
 
