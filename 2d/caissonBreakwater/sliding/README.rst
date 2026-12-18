@@ -41,29 +41,33 @@ Status, proteus main 74640085 (2026-12-17/18):
   (the commented-out ``test_validate`` in ``Tests/2nd_set/test_sliding_CB.py``) is 1.5 mm of plastic displacement per five
   waves, within 10 percent. The cause is the friction threshold, not the force transfer (diagnosis below).
 
-Why the caisson does not slide (diagnosis, Mike, 2026-12-18)
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Why the caisson does not slide (diagnosis and coefficient scan, Mike, 2026-12-18)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 ``friction_module`` (``proteus/mbd/BodyDynamics.py``) switches to sliding when the spring reaction ``Kx*uxElastic``
 exceeds the friction force ``m*Ky*|uy|`` (about ``m*(M g - uplift)``, here ``m*|Fy|``, median 1090 N/m for
-``M g`` = 1589 N/m). The horizontal wave load reaches the model: it drives the elastic displacement. The same case with
-``-C "refinement_level=200 he=0.0 redist_newton=False m_static=0.2 m_dynamic=0.2"`` (64 ranks, pilot to t=9 s, 2,969 steps,
-1.3 h, 84 core-hours) slides:
+``M g`` = 1589 N/m). The horizontal wave load reaches the model: it drives the elastic displacement. Pilots with
+``-C "refinement_level=200 he=0.0 redist_newton=False m_static=<m> m_dynamic=<m>"`` (64 ranks, ``TCUT`` 9 s to 11 s,
+84 to 108 core-hours each; ``m`` = 0.2 stopped at t = 9 s; the ``m`` = 0.5 run is the T=20 run above) give, for ``uxPlastic`` in mm:
 
-========================  =====================  =====================
-quantity (4 s < t < 9 s)  ``m`` = 0.5 (T=20)     ``m`` = 0.2 (to t=9)
-========================  =====================  =====================
-peak horizontal load Fx   336 N/m                290 N/m
-peak spring reaction      432.7 N/m              197.3 N/m
-friction threshold min    433.4 N/m              175.2 N/m (median 218)
-first sliding             never                  t = 4.25 s
-``uxPlastic`` at t = 9 s  0 (all 20 s)           42.6 mm (7.0, 16.9, 23.2, 30.2, 42.6 mm at t = 5..9 s)
-========================  =====================  =====================
+==========  ======  ======  ======  ======  ======  ======  ======  ======  ======
+``m``       t=4 s   t=5 s   t=6 s   t=7 s   t=8 s   t=9 s   t=10 s  10.5 s  first slide
+==========  ======  ======  ======  ======  ======  ======  ======  ======  ======
+0.2         0       6.97    16.9    23.2    30.2    42.6    \-      \-      4.25 s
+0.40        0       0       0       0.18    0.18    0.47    0.52    0.52    6.85 s
+0.45        0       0       0       0.04    0.04    0.11    0.11    0.11    6.86 s
+0.5         0       0       0       0       0       0       0       0       never
+==========  ======  ======  ======  ======  ======  ======  ======  ======  ======
 
-With ``m`` = 0.5 the peak spring reaction stays 0.7 N/m (0.2 percent) under the threshold, so the case sits on the edge of
-sliding; with ``m`` = 0.2 the displacement is some 20 times the reference rate (1.5 mm per five waves), so the friction
-coefficient that reproduces it lies between 0.2 and 0.5 (not run) and the result is very sensitive to it and to the
-vertical reaction ``uy``. Which coefficient and foundation values the reference used is not recorded in the deck.
+Peak spring reaction against the friction threshold ``m*Ky*|uy|`` (minimum over the run), N/m: ``m`` = 0.2: 197 against 175;
+0.40: 355 against 347; 0.45: 395 against 391; 0.5: 432.7 against 433.4 (peak horizontal load Fx 290, 336, 337, 336). Sliding
+starts when the first wave whose reaction exceeds the threshold arrives; with ``m`` >= 0.4 that is one or two waves at
+t = 6.85 s and the displacement comes in a few steps, so the displacement per five waves is a threshold effect.
+
+Rate per five waves (t = 4 to 10.5 s) against the reference 1.5 mm: 0.2: at least 43 mm, already reached by t = 9 s, 3.8 waves (more than 30 times too fast); 0.40: 0.52 mm
+(3 times too slow); 0.45: 0.11 mm; 0.5: 0. The reference lies between 0.2 and 0.40, close to 0.40: a log interpolation of
+the rates gives ``m`` of about 0.35 to 0.37 (not run). The deck keeps ``m`` = 0.5 (the value of the published setup) because no
+pilot matches the reference.
 
 References
 ----------
