@@ -64,10 +64,19 @@ Peak spring reaction against the friction threshold ``m*Ky*|uy|`` (minimum over 
 starts when the first wave whose reaction exceeds the threshold arrives; with ``m`` >= 0.4 that is one or two waves at
 t = 6.85 s and the displacement comes in a few steps, so the displacement per five waves is a threshold effect.
 
-Rate per five waves (t = 4 to 10.5 s) against the reference 1.5 mm: 0.2: at least 43 mm, already reached by t = 9 s, 3.8 waves (more than 30 times too fast); 0.40: 0.52 mm
-(3 times too slow); 0.45: 0.11 mm; 0.5: 0. The reference lies between 0.2 and 0.40, close to 0.40: a log interpolation of
-the rates gives ``m`` of about 0.35 to 0.37 (not run). The deck keeps ``m`` = 0.5 (the value of the published setup) because no
-pilot matches the reference.
+Rate per five waves (t = 4 to 10.5 s) against the reference 1.5 mm: 0.2: at least 43 mm, already reached by t = 9 s, 3.8 waves
+(more than 30 times too fast); 0.40: 0.52 mm (3 times too slow); 0.45: 0.11 mm; 0.5: 0.
+
+Closed out of C48 (2026-12-18, decided by cekees): the validation is not pursued further.
+
+* The force path is verified: the wave load reaches the spring/friction model, and sliding starts when the spring reaction
+  exceeds the friction force.
+* The shipped reference was presumably made with ``m`` = 0.5 on an older proteus (the deck default is the published value; this
+  is a presumption, not checked). With proteus 2.0 at ``m`` = 0.5 the peak spring reaction is 0.2 percent below the sliding
+  threshold, so the case is too threshold-sensitive to validate against: a change in the vertical reaction ``uy`` or the wave load
+  of a fraction of a percent switches the plastic displacement on or off.
+* The scan table above (0.2, 0.40, 0.45, 0.5) is a measurement, not a calibration. No coefficient was tuned to the reference.
+* The deck stays at ``m_static = m_dynamic = 0.5``. No further runs are planned.
 
 References
 ----------
