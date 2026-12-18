@@ -14,7 +14,7 @@ From this directory, with ``pro run`` or ``parun``::
    parun tank_so.py -l 3 -O ../../../inputTemplates/petsc.options.asm -D result_folder
 
 The default mesh is large: **2.87 million triangles** (1.44 million nodes) from Triangle (about 1 minute of meshing). Run it on
-a cluster, 5,000-6,000 triangles per rank or fewer; use ``-C "refinement_level=50"`` for a laptop check. Add ``--wall-limit
+a cluster, 5,000-6,000 triangles per rank or fewer; ``refinement_level`` (default 200) sets the size, smaller values give a smaller mesh (not run). Add ``--wall-limit
 <hh:mm:ss>`` for a job with a time limit: the run then writes a checkpoint (``tank.checkpoint``) and exits with status 75, and
 ``pro run ... -H`` continues it in the same directory. Each output frame is about 1.4 GB (``dt_fixed = 0.1`` s, 100 frames).
 
