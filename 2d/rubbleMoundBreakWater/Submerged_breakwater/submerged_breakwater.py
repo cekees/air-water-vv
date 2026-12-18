@@ -217,8 +217,8 @@ st.assembleDomain(domain)
 
 
 # ----- REFINEMENT OPTIONS ----- #
-# gmsh refinement needs py2gmsh; its current API (Curve, CurveLoop, Field)
-# no longer matches MeshRefinement.py, so use_gmsh=False skips it (Triangle).
+# gmsh refinement: py2gmsh (current API: Curve, CurveLoop, Field);
+# use_gmsh=False skips it and meshes with Triangle.
 if opts.use_gmsh:
 
     import py2gmsh 
@@ -228,7 +228,7 @@ if opts.use_gmsh:
     field_list = []
     box_size = 0.07
 
-    box = py2gmsh.Fields.Box(mesh=mesh)
+    box = py2gmsh.Field.Box(mesh=mesh)
     box.VIn = 0.02 #he-he/4.
     box.VOut = he
     box.XMin = -opts.Lgen*wavelength
@@ -241,17 +241,17 @@ if opts.use_gmsh:
     p1 = py2gmsh.Entity.Point([tank_dim[0]+opts.Labs*wavelength, waterLevel+box_size, 0.], mesh=mesh)
     p2 = py2gmsh.Entity.Point([-opts.Lgen*wavelength, waterLevel-box_size, 0.], mesh=mesh)
     p3 = py2gmsh.Entity.Point([tank_dim[0]+opts.Labs*wavelength, waterLevel-box_size, 0.], mesh=mesh)
-    l1 = py2gmsh.Entity.Line([p0, p1], mesh=mesh)
-    l2 = py2gmsh.Entity.Line([p2, p3], mesh=mesh)
+    l1 = py2gmsh.Entity.Curve([p0, p1], mesh=mesh)
+    l2 = py2gmsh.Entity.Curve([p2, p3], mesh=mesh)
 
     grading = 1.05
-    bl = py2gmsh.Fields.BoundaryLayer(mesh=mesh)
+    bl = py2gmsh.Field.BoundaryLayer(mesh=mesh)
     bl.hwall_n = 0.02 #he-he/4.
     bl.ratio = grading
     bl.EdgesList = [l1, l2]
     field_list += [bl]
 
-    fmin = py2gmsh.Fields.Min(mesh=mesh)
+    fmin = py2gmsh.Field.Min(mesh=mesh)
     fmin.FieldsList = field_list
     mesh.setBackgroundField(fmin)
 
