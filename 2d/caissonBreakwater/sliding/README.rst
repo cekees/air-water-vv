@@ -37,10 +37,33 @@ Status, proteus main 74640085 (2026-12-17/18):
   t=6.164: the redistancing Newton iteration diverges (residual 1e12) at time steps of 3e-6 and the run exits 1 (48 core-hours);
 * **the validation against Cozzuto et al. (2019) / Wang et al. (2006) is not reproduced**: the caisson does not slide. The
   plastic displacement ``uxPlastic`` in ``caisson2D.csv`` is exactly 0 for the whole run; the caisson moves elastically by
-  at most +-0.5 mm (``uxElastic``) and the peak horizontal load is 336 N per metre, below the friction threshold. The reference
+  between -0.4 and +0.8 mm (``uxElastic``) and the peak horizontal load is 336 N per metre, below the friction threshold. The reference
   (the commented-out ``test_validate`` in ``Tests/2nd_set/test_sliding_CB.py``) is 1.5 mm of plastic displacement per five
-  waves, within 10 percent. The cause is not established (candidates: the incident wave and breaking at the toe, the friction
-  coefficient and foundation properties, the sliding module in proteus 2.0).
+  waves, within 10 percent. The cause is the friction threshold, not the force transfer (diagnosis below).
+
+Why the caisson does not slide (diagnosis, Mike, 2026-12-18)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+``friction_module`` (``proteus/mbd/BodyDynamics.py``) switches to sliding when the spring reaction ``Kx*uxElastic``
+exceeds the friction force ``m*Ky*|uy|`` (about ``m*(M g - uplift)``, here ``m*|Fy|``, median 1090 N/m for
+``M g`` = 1589 N/m). The horizontal wave load reaches the model: it drives the elastic displacement. The same case with
+``-C "refinement_level=200 he=0.0 redist_newton=False m_static=0.2 m_dynamic=0.2"`` (64 ranks, pilot to t=9 s, 2,969 steps,
+1.3 h, 84 core-hours) slides:
+
+========================  =====================  =====================
+quantity (4 s < t < 9 s)  ``m`` = 0.5 (T=20)     ``m`` = 0.2 (to t=9)
+========================  =====================  =====================
+peak horizontal load Fx   336 N/m                290 N/m
+peak spring reaction      432.7 N/m              197.3 N/m
+friction threshold min    433.4 N/m              175.2 N/m (median 218)
+first sliding             never                  t = 4.25 s
+``uxPlastic`` at t = 9 s  0 (all 20 s)           42.6 mm (7.0, 16.9, 23.2, 30.2, 42.6 mm at t = 5..9 s)
+========================  =====================  =====================
+
+With ``m`` = 0.5 the peak spring reaction stays 0.7 N/m (0.2 percent) under the threshold, so the case sits on the edge of
+sliding; with ``m`` = 0.2 the displacement is some 20 times the reference rate (1.5 mm per five waves), so the friction
+coefficient that reproduces it lies between 0.2 and 0.5 (not run) and the result is very sensitive to it and to the
+vertical reaction ``uy``. Which coefficient and foundation values the reference used is not recorded in the deck.
 
 References
 ----------
