@@ -581,6 +581,11 @@ from proteus.default_n import *
 from proteus.ctransportCoefficients import smoothedHeaviside
 from proteus.ctransportCoefficients import smoothedHeaviside_integral
 
+# Triangle quality bound: proteus's default (-pq30) does not terminate on this PSLG
+# with Triangle 1.3 (the version in some HPC builds); Triangle's documentation warns
+# that a bound above 28.6 degrees may not terminate. 28 meshes in 0.03 s there and
+# with Triangle 1.6.
+domain.MeshOptions.triangle_string = 'VApq28Dena'
 st.assembleDomain(domain)
 
 #----------------------------------------------------
