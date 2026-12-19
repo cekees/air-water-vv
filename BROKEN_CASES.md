@@ -5,7 +5,7 @@ These are cases, or code paths within a case, that the
 effort. Each entry says what fails and what it would take. Suggested proteus
 changes are in `PROTEUS_HANDOFF.md`; this list is about the input decks.
 
-Tested against proteus `main` at `b9d98f5`.
+Tested against proteus `main` at `b9d98f5`; the entries marked *re-checked 2026-12-17* were re-run on `74640085` (train #1386).
 
 ## Cases that do not run
 
@@ -15,46 +15,24 @@ run; see the status table in `PROTEUS_HANDOFF.md`.
 
 ## Code paths that do not run (the case runs with another option)
 
-### gmsh-refined meshes via `py2gmsh`
+### gmsh-refined meshes via `py2gmsh` (fixed, re-checked 2026-12-17)
 
-Cases affected:
+`2d/rubbleMoundBreakWater/Submerged_breakwater`, `2d/waveTransformation/Dingemans_wave_shoaling` and
+`2d/floatingStructures/floating_caisson_chrono` now use the py2gmsh 4.2 names (`Curve`, `Field`, `getCurvesFromIndex`,
+`geometry2mesh`), `floating_caisson_chrono` sets `domain.geofile`, and the in-function `import *` is gone. The gmsh path needs
+`py2gmsh`, `gmsh` and `ymf-import-gmsh` next to proteus. One step passes under `pro run` and `parun` for all three
+(Dingemans with `-O inputTemplates/petsc.options.asm`: the default PETSc options fail its first step in redistancing).
+`use_gmsh=False` still works (Triangle).
 
-| Case | Option that fails (its default) | Runs with |
-|---|---|---|
-| `2d/rubbleMoundBreakWater/Submerged_breakwater` | `use_gmsh=True` | `-C "use_gmsh=False"` (Triangle, ≈21k triangles) |
-| `2d/waveTransformation/Dingemans_wave_shoaling` | `use_gmsh=True` | `-C "use_gmsh=False he=0.2"`; at the default `he=0.04`, Triangle gives ≈384k triangles, too big for a quick run |
-| `2d/floatingStructures/floating_caisson_chrono` | `refinement=True` | `-C "refinement=False use_gmsh=False"` (Triangle, ≈12k triangles) |
+### `2d/sediment/sediment_erosion` with its default `useRANS=1` (re-checked 2026-12-17)
 
-- **Why:**
-  - `py2gmsh` is not part of the proteus environment.
-  - Its current release (4.2.3.1) renamed what these decks use: `Line` →
-    `Curve`, `LineLoop` → `CurveLoop`, `py2gmsh.Fields` → `py2gmsh.Field`,
-    `Mesh.getLinesFromIndex` → `getCurvesFromIndex`.
-  - The bundled `MeshRefinement.py` also used `from ... import *` inside a
-    function, which Python 3 forbids.
-- **What the port did:** in `Submerged_breakwater` and
-  `Dingemans_wave_shoaling`, the refinement block now runs only when
-  `use_gmsh` is true, so `use_gmsh=False` works.
-- **To fix:**
-  - update `MeshRefinement.py` and the inline refinement blocks to the
-    current `py2gmsh` names (or to `py2gmsh.geometry2mesh`, which now ships
-    with py2gmsh);
-  - or move the refinement to the `gmsh` Python API, which is in the
-    environment;
-  - and add `py2gmsh` to the environment if it stays.
+- **What fails:** since proteus #440 `Kappa` and `Dissipation` refuse a `SED_model` without a `VOS_model`
+  (`ValueError: Kappa: SED_model=5 is set but VOS_model is not`). Adding `VOS_model` to the deck's `kappa_p.py` and
+  `dissipation_p.py` lets the model allocate, but the first step then fails with a NaN k residual. That patch is held until the
+  sediment-closure physics is decided (see the README of the case).
+- **Runs with:** `-C "useRANS=0"` (one step under `pro run` and `parun`).
 
-### `2d/sediment/sediment_erosion` with its default `useRANS=1`
-
-- **What fails:** proteus could not deep-copy the `HsuSedStress` closure passed to
-  the k-ε models (`PROTEUS_HANDOFF.md`, suggestion 12; fixed in cekees/proteus#321).
-  With that fix the run gets past model allocation and then stops in `WallFunctions`
-  (the wall-function boundary condition is evaluated by a model it was not attached
-  to), a separate proteus defect written up in the C48 handoff.
-- **Runs with:** `-C "useRANS=0"`.
-- **To fix:** in proteus; there is no deck-side workaround short of dropping
-  the closure from the turbulence models, which would change the model.
-
-### `3d/floating_bar_scorec` on more than one rank
+### `3d/floating_bar_scorec` on more than one rank (re-checked 2026-12-17: clear error, README)
 
 - **What happens:** the case reads a PUMI mesh with one `.smb` part per rank,
   and the repository has only the one-part mesh (`floating_bar_3d0.smb`), so
@@ -81,7 +59,7 @@ Memory over all ranks is about 65-70 KB per tetrahedron with the default PETSc o
 | `3d/marin` | 32 ranks, 136 GB, t=4.3 of 6.0 in 4 h, no failed step; about 5.3 h in all |
 | `3d/dambreak_Ubbink/dambreak_Ubbink_medium` | runs, but unstable: dt collapses at t=0.326 and the run exits 1 (default PETSc options) |
 | `3d/dambreak_Ubbink/dambreak_Ubbink_fine` | runs on 32 ranks (1.59M tets, 114 GB), t≈0.07 of 0.8 at ~35 s/step; 7-16 h to finish |
-| `2d/hydraulicStructures/sharp_crested_weir/deprecated/sharp_crested_weir_VM_V1`, `_VM_V2` | Refinement 185: no step with the default PETSc options (MCorr KSP stagnates); runs with `-O inputTemplates/petsc.options.superlu_dist`, 15 s/step on 8 ranks, so about 40 h to T=10 |
+| `2d/hydraulicStructures/sharp_crested_weir/deprecated/sharp_crested_weir_VM_V1`, `_VM_V2` | Refinement 185: no step with the default PETSc options (MCorr KSP stagnates); one step passes with `-O inputTemplates/petsc.options.asm` (re-checked 2026-12-17, 8 ranks, 24-28 s, `pro run` and `parun`); with `petsc.options.superlu_dist` 15 s/step on 8 ranks, so about 40 h to T=10 |
 | `3d/Directional_Wave_Current_interaction/45DEG_R1` | needs HPC: 49M tets, 8.2M nodes, TetGen 33 min, ~3.4 TB RAM. `he=wavelength/25` runs (772k tets) |
 | `3d/bathyduck` | needs HPC: 6.9M tets, >342 GB at the first allocation on 48 ranks. At 32+ ranks the geometry block at import races on the Triangle output files (`no 1.ele`) |
 

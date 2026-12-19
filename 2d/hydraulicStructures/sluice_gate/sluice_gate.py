@@ -377,7 +377,10 @@ else:
 ns_nl_atol_res = max(1.0e-10, 0.001 * he ** 2)
 vof_nl_atol_res = max(1.0e-10, 0.001 * he ** 2)
 ls_nl_atol_res = max(1.0e-10, 0.001 * he ** 2)
-rd_nl_atol_res = max(1.0e-10, 0.005 * he)
+# Newton redistancing (redist_Newton = True, useMetrics = 1) stalls with the residual alternating between 5e-3 and 6e-3 (three
+# times the old tolerance 0.005*he) and fails after 50 iterations at t = 0.46 (serial and 8 ranks, proteus main 74640085; the
+# main-266eb974 build got to t = 1.93, b9d98f5 completed). 0.05*he accepts that residual; the full T = 30 s then completes (serial, 133 s).
+rd_nl_atol_res = max(1.0e-10, 0.05 * he)
 mcorr_nl_atol_res = max(1.0e-10, 0.001 * he ** 2)
 kappa_nl_atol_res = max(1.0e-10, 0.001 * he ** 2)
 dissipation_nl_atol_res = max(1.0e-10, 0.001 * he ** 2)

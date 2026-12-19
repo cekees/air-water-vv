@@ -457,7 +457,7 @@ if opts.refinement is True:
         bl1 = py2gmsh.Field.BoundaryLayer()
         bl1.hwall_n = he_caisson
         bl1.ratio = grading
-        bl1.EdgesList = mesh.getLinesFromIndex([i+1 for i in range(len(caisson.segments))])
+        bl1.EdgesList = mesh.getCurvesFromIndex([i+1 for i in range(len(caisson.segments))])
         mesh.addField(bl1)
         field_list += [bl1]
 
@@ -497,6 +497,7 @@ if opts.refinement is True:
     mesh.Options.Mesh.CharacteristicLengthMax = he_max
 
     mesh.writeGeo(mesh_fileprefix+'.geo')
+    domain.geofile = mesh_fileprefix
 
 
 

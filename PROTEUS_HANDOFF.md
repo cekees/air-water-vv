@@ -589,3 +589,22 @@ run does not complain.
 | `.../deprecated/sharp_crested_weir_VM_V1` | Python 3 conversion; level-set, VOF and redistancing shock capturing 0.5 → 0.25 (suggestion 22) | Refinement 185 (≈208k triangles) on ceds-model: with the default PETSc options **no step** at 1 and 8 ranks (the MCorr solve, `ls_consrv`, stagnates at 1000 KSP iterations against atol 1e-10); with the PETSc options file the decks' PBS scripts use (`-O inputTemplates/petsc.options.superlu_dist`) it runs, 8 ranks, 15 s/step, t=0.28 of 10 in 40 min (a copy at Refinement 60 runs to t≈0.32 without it) |
 | `.../deprecated/sharp_crested_weir_VM_V2` | Python 3 conversion only | as `VM_V1` (t=0.26 with the options file in 40 min) |
 | `.../deprecated/sharp_crested_weir_AV_V1` | Python 3 conversion; relaxation-zone fields and keyword renamed to `*_porous` (suggestion 21) | serial to t≈0.06 and `-n 2` to t≈0.12 within the time limit (≈56k triangles) |
+
+### Re-check on proteus `74640085` (2026-12-17, C48 close-out)
+
+One step under `pro run` and `parun`, 8 ranks on ceds-model (3d/floating_bar_scorec on 1 rank), unless stated.
+
+| Case | Result |
+|---|---|
+| `2d/floatingStructures/floating_caisson_chrono` | passes (4-5 s); py2gmsh 4.2 API, `domain.geofile`; Triangle alternative also passes |
+| `2d/waveTransformation/Dingemans_wave_shoaling` | passes only with `-O inputTemplates/petsc.options.asm` (80-87 s); default options fail the first step in redistancing |
+| `2d/rubbleMoundBreakWater/Submerged_breakwater` | passes (6-8 s) |
+| `2d/caissonBreakwater/sliding` | passes (3 s); Triangle `q28` (q30 hangs Triangle 1.3) |
+| `2d/hydraulicStructures/sluice_gate` | full T=30 completes after `rd_nl_atol_res` 0.005*he to 0.05*he (serial 133 s macOS; 8 ranks `pro run` 335 s) |
+| `2d/hydraulicStructures/sharp_crested_weir` and `deprecated/_VM_V1`, `_VM_V2` | main deck as before; VM_V1/V2 pass one step with `petsc.options.asm` (24-28 s) |
+| `3d/floating_bar` | one step passes; to t=0.60 passes on macOS, stalls at t=0.528 on ceds-model (platform-sensitive, README) |
+| `3d/floating_bar_scorec` | 1 rank passes (35-37 s); more ranks need a split PUMI mesh and now raise a clear error otherwise |
+| `2d/sediment/sediment_erosion` | `useRANS=0` passes; default `useRANS=1` refused by proteus (README, `BROKEN_CASES.md`) |
+| `3d/floating_caisson` | passes (48-56 s) |
+| `Tests/` (13 smoke tests) | 13 passed, 64 s, macOS arm64 |
+

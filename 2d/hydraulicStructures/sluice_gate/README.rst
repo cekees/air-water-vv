@@ -29,6 +29,20 @@ the opening of the gate, d1 is the water depth downstream of the gate.
 This case tests the ability of PROTEUS to simulate the free-surface
 evolution.  For more details, see runfiles or references.
 
+Running
+-------
+
+From this directory, with ``pro run`` or ``parun`` (the same ``-l``, ``-D`` and ``-C`` flags)::
+
+   pro run sluice_gate_so.py -l 3 -D result_folder
+   parun sluice_gate_so.py -l 3 -D result_folder
+
+Add ``mpiexec -n <ranks>`` in front for MPI. Status, proteus main 74640085 (2026-12-17): one step passes under both runners
+(8 ranks, 2 s); the full ``T=30`` run completes serially in 133 s. The redistancing Newton tolerance in ``sluice_gate.py``
+(``rd_nl_atol_res``) is ``0.05*he``; with the earlier ``0.005*he`` the Newton redistancing stalls at a residual of 5-6e-3
+and the run stops at t=0.46 (also with ``-O ../../../inputTemplates/petsc.options.asm``). Setting ``redist_Newton=False``
+(pseudo-transient redistancing) in the deck also completes (190 s).
+
 Tests
 -----
 

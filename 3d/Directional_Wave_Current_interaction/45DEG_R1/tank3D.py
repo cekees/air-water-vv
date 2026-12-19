@@ -486,7 +486,7 @@ def u_current(x,t):
 def v_current(x,t):
     waterspeed = inflowVelocityMean[1]
     H = smoothedHeaviside(epsFact_consrv_heaviside*he,x[2]-inflowHeightMean-epsFact_consrv_heaviside*he)
-    v = H*windVelocity[0] + (1.0-H)*waterspeed
+    v = H*windVelocity[1] + (1.0-H)*waterspeed
     return v
 
 def zeroVel(x,t):

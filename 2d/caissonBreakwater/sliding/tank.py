@@ -66,6 +66,7 @@ opts=Context.Options([
     ("cfl", 0.450 ,"Target cfl"),
     ("duration", 20., "Durarion of the simulation"),
     ("freezeLevelSet", True, "No motion to the levelset"),
+    ("redist_newton", True, "Newton (True) or pseudo-transient (False) redistancing when useMetrics=1; at refinement_level=200 the Newton one diverges (residual 1e12) at t=6.16 s"),
     ("useVF", 1.0, "For density and viscosity smoothing"),
     ('movingDomain', True, "Moving domain and mesh option"),
     ('conservativeFlux', True,'Fix post-processing velocity bug for porous interface'),
@@ -581,6 +582,11 @@ from proteus.default_n import *
 from proteus.ctransportCoefficients import smoothedHeaviside
 from proteus.ctransportCoefficients import smoothedHeaviside_integral
 
+# Triangle quality bound: proteus's default (-pq30) does not terminate on this PSLG
+# with Triangle 1.3 (the version in some HPC builds); Triangle's documentation warns
+# that a bound above 28.6 degrees may not terminate. 28 meshes in 0.03 s there and
+# with Triangle 1.6.
+domain.MeshOptions.triangle_string = 'VApq28Dena'
 st.assembleDomain(domain)
 
 #----------------------------------------------------
@@ -687,7 +693,7 @@ if useMetrics:
     epsFact_viscosity  = epsFact_curvature  = epsFact_vof = epsFact_consrv_heaviside = epsFact_consrv_dirac = ecH = epsFact_density
     epsFact_redistance = 0.33
     epsFact_consrv_diffusion = 1.0 # affects smoothing diffusion in mass conservation
-    redist_Newton = True
+    redist_Newton = opts.redist_newton
     kappa_shockCapturingFactor = 0.5
     kappa_lag_shockCapturing = True # False
     kappa_sc_uref = 1.0
